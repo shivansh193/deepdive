@@ -205,6 +205,16 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
             />
           ))}
         </AnimatePresence>
+        {judging && (
+            <motion.div
+              className="diving-indicator"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <span className="diving-text">Diving deeper...</span>
+            </motion.div>
+          )}
         <div ref={chainEndRef} />
       </div>
 

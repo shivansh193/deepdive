@@ -12,8 +12,8 @@ interface Props {
 export default function ChainLinkCard({ link, index, isLatest }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.4 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, y: 20, scale: 0.8 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={isLatest ? {
         type: 'spring',
         damping: 20,
@@ -27,7 +27,19 @@ export default function ChainLinkCard({ link, index, isLatest }: Props) {
     >
       <div className="chain-link-main">
         <span className="chain-link-word">{link.word}</span>
-        <span className="chain-link-pts">+{link.score}</span>
+        <motion.span
+          className="chain-link-pts"
+          initial={isLatest ? { opacity: 0, scale: 0 } : { opacity: 1, scale: 1 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={isLatest ? {
+            type: 'spring',
+            damping: 15,
+            stiffness: 300,
+            delay: 0.3,
+          } : { duration: 0 }}
+        >
+          +{link.score}
+        </motion.span>
       </div>
       <p className="chain-link-why">{link.explanation}</p>
     </motion.div>

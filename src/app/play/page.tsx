@@ -104,7 +104,28 @@ export default function PlayPage() {
               {!freeplayStarted ? (
                 <div className="freeplay-setup">
                   <h2 className="section-title">Free Play</h2>
-                  <p className="section-desc">Pick any starting word.</p>
+                  <p className="section-desc">Pick a starting word, or choose a category.</p>
+                  <div className="category-chips">
+                    {[
+                      { label: 'Science', words: ['Gravity', 'Atom', 'DNA', 'Quantum', 'Entropy'] },
+                      { label: 'Art', words: ['Canvas', 'Sculpture', 'Pigment', 'Mosaic', 'Fresco'] },
+                      { label: 'Philosophy', words: ['Truth', 'Ethics', 'Logic', 'Paradox', 'Virtue'] },
+                      { label: 'History', words: ['Empire', 'Revolution', 'Dynasty', 'Treaty', 'Artifact'] },
+                      { label: 'Music', words: ['Harmony', 'Rhythm', 'Melody', 'Chord', 'Tempo'] },
+                      { label: 'Nature', words: ['Ocean', 'Mountain', 'Forest', 'Thunder', 'Coral'] },
+                    ].map(cat => (
+                      <button
+                        key={cat.label}
+                        className="category-chip"
+                        onClick={() => {
+                          const word = cat.words[Math.floor(Math.random() * cat.words.length)];
+                          setFreeplayWord(word);
+                        }}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
                   <form
                     className="freeplay-form"
                     onSubmit={e => {
@@ -121,7 +142,7 @@ export default function PlayPage() {
                       autoFocus
                     />
                     <button type="submit" className="submit-btn" disabled={!freeplayWord.trim()}>
-                      Start
+                      Start →
                     </button>
                   </form>
                 </div>

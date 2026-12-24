@@ -17,6 +17,7 @@ export default function Landing() {
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
   const [revealed, setRevealed] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -33,6 +34,27 @@ export default function Landing() {
 
   return (
     <div className="landing">
+      <header className="app-header landing-header">
+        <div className="header-left">
+          <span className="logo">deepdive</span>
+        </div>
+        <button
+          className={`hamburger ${menuOpen ? 'open' : ''}`}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          <span /><span /><span />
+        </button>
+        <nav className={`header-nav ${menuOpen ? 'open' : ''}`}>
+          <Link href="/play" className="nav-btn" onClick={() => setMenuOpen(false)}>
+            Play
+          </Link>
+          <Link href="/play" className="nav-btn" onClick={() => setMenuOpen(false)}>
+            How to Play
+          </Link>
+        </nav>
+      </header>
+
       <section className="landing-hero landing-fade" style={{ animationDelay: '0s' }}>
         <h1 className="landing-title">DeepDive</h1>
         <p className="landing-subtitle">How deep can you go?</p>
@@ -44,8 +66,8 @@ export default function Landing() {
             <motion.div
               key={item.word}
               className={`landing-chain-word ${item.size}`}
-              initial={{ opacity: 0, scale: 0.5, x: -20 }}
-              animate={i < revealed ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.5, x: -20 }}
+              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              animate={i < revealed ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.9 }}
               transition={{ type: 'spring', damping: 20, stiffness: 200 }}
             >
               {item.size === 'start' && <span className="landing-start-label">START</span>}
