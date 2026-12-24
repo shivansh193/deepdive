@@ -1,10 +1,7 @@
 'use client';
 
+import Link from 'next/link';
 import { getDailyWord, getDayNumber, getTodayStr } from '@/lib/game';
-
-interface Props {
-  onPlay: () => void;
-}
 
 const exampleChain = [
   { word: 'Computers', size: 'start', pts: null },
@@ -14,7 +11,7 @@ const exampleChain = [
   { word: 'Telescope', size: 'brilliant', pts: 12 },
 ];
 
-export default function Landing({ onPlay }: Props) {
+export default function Landing() {
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
 
@@ -26,9 +23,9 @@ export default function Landing({ onPlay }: Props) {
         <p className="landing-desc">
           A daily knowledge chain game. Connect ideas. Score points. Go deeper.
         </p>
-        <button className="landing-cta" onClick={onPlay}>
+        <Link href="/play" className="landing-cta">
           Play today&apos;s challenge →
-        </button>
+        </Link>
         <p className="landing-meta">
           Day {dayNum.toLocaleString()} · Starts with: {todayWord}
         </p>
