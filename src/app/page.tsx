@@ -12,18 +12,18 @@ export default function Home() {
   const [view, setView] = useState<View>('daily');
   const [freeplayWord, setFreeplayWord] = useState('');
   const [freeplayStarted, setFreeplayStarted] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [lightMode, setLightMode] = useState(false);
 
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
 
-  function toggleDarkMode() {
-    setDarkMode(!darkMode);
-    document.documentElement.classList.toggle('dark');
+  function toggleTheme() {
+    setLightMode(!lightMode);
+    document.documentElement.classList.toggle('light');
   }
 
   return (
-    <div className={`app ${darkMode ? 'dark' : ''}`}>
+    <div className={`app ${lightMode ? 'light' : ''}`}>
       <header className="app-header">
         <div className="header-left">
           <h1 className="logo" onClick={() => { setView('daily'); setFreeplayStarted(false); }}>
@@ -55,8 +55,8 @@ export default function Home() {
           >
             How to Play
           </button>
-          <button className="theme-toggle" onClick={toggleDarkMode} aria-label="Toggle theme">
-            {darkMode ? '☀️' : '🌙'}
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+            {lightMode ? '🌙' : '☀️'}
           </button>
         </nav>
       </header>
