@@ -190,15 +190,9 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         </div>
       </div>
 
-      <motion.div
-        className="start-word"
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <span className="start-word-label">Starting Topic</span>
+      <div className="start-word">
         <h2 className="start-word-text">{game.startWord}</h2>
-      </motion.div>
+      </div>
 
       <div className="chain-container">
         <AnimatePresence>
@@ -275,7 +269,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           animate={{ opacity: 1, y: 0 }}
         >
           {game.gameOver && error && (
-            <p className="chain-break-msg">💥 Chain broken! {error}</p>
+            <p className="chain-break-msg">Chain broken — {error}</p>
           )}
           <div className="final-stats">
             <div className="final-stat">
@@ -296,7 +290,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
             </div>
           </div>
           <button onClick={handleShare} className="share-btn">
-            {copied ? '✓ Copied!' : '📋 Copy Share Card'}
+            {copied ? 'Copied' : 'Copy results'}
           </button>
         </motion.div>
       )}
