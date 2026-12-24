@@ -65,32 +65,29 @@ export default function Landing() {
         </p>
       </section>
 
-      <section className="landing-how landing-fade" style={{ animationDelay: '0.4s' }}>
-        <div className="landing-how-item">
-          <span className="landing-how-label">Start</span>
-          <p className="landing-how-text">Get today&apos;s word. Same for everyone.</p>
-        </div>
-        <div className="landing-how-item">
-          <span className="landing-how-label">Chain</span>
-          <p className="landing-how-text">Type connections. AI judges each one.</p>
-        </div>
-        <div className="landing-how-item">
-          <span className="landing-how-label">Dive</span>
-          <p className="landing-how-text">Creative leaps score more. Go deeper.</p>
+      <section className="landing-scoring-card landing-fade" style={{ animationDelay: '0.4s' }}>
+        <h3 className="landing-scoring-title">Scoring</h3>
+        <div className="landing-scoring-grid">
+          <div className="landing-scoring-item">
+            <span className="landing-scoring-range">1–3</span>
+            <span className="landing-scoring-label">Obvious</span>
+          </div>
+          <div className="landing-scoring-item">
+            <span className="landing-scoring-range">4–6</span>
+            <span className="landing-scoring-label">Related</span>
+          </div>
+          <div className="landing-scoring-item">
+            <span className="landing-scoring-range">7–10</span>
+            <span className="landing-scoring-label">Creative</span>
+          </div>
+          <div className="landing-scoring-item">
+            <span className="landing-scoring-range">11–15</span>
+            <span className="landing-scoring-label">Brilliant</span>
+          </div>
         </div>
       </section>
 
-      <section className="landing-scoring landing-fade" style={{ animationDelay: '0.5s' }}>
-        <span className="landing-score-tier">Obvious <em>1–3</em></span>
-        <span className="landing-score-sep">·</span>
-        <span className="landing-score-tier">Related <em>4–6</em></span>
-        <span className="landing-score-sep">·</span>
-        <span className="landing-score-tier">Creative <em>7–10</em></span>
-        <span className="landing-score-sep">·</span>
-        <span className="landing-score-tier">Brilliant <em>11–15</em></span>
-      </section>
-
-      <footer className="landing-footer landing-fade" style={{ animationDelay: '0.6s' }}>
+      <footer className="landing-footer landing-fade" style={{ animationDelay: '0.5s' }}>
         A daily knowledge game — how deep can you go?
       </footer>
     </div>

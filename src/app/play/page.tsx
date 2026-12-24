@@ -14,6 +14,7 @@ export default function PlayPage() {
   const [freeplayWord, setFreeplayWord] = useState('');
   const [freeplayStarted, setFreeplayStarted] = useState(false);
   const [dark, setDark] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
@@ -40,28 +41,35 @@ export default function PlayPage() {
             deepdive
           </Link>
         </div>
-        <nav className="header-nav">
+        <button
+          className={`hamburger ${menuOpen ? 'open' : ''}`}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          <span /><span /><span />
+        </button>
+        <nav className={`header-nav ${menuOpen ? 'open' : ''}`}>
           <button
             className={`nav-btn ${view === 'daily' ? 'active' : ''}`}
-            onClick={() => { setView('daily'); setFreeplayStarted(false); }}
+            onClick={() => { setView('daily'); setFreeplayStarted(false); setMenuOpen(false); }}
           >
             Daily
           </button>
           <button
             className={`nav-btn ${view === 'freeplay' ? 'active' : ''}`}
-            onClick={() => { setView('freeplay'); setFreeplayStarted(false); }}
+            onClick={() => { setView('freeplay'); setFreeplayStarted(false); setMenuOpen(false); }}
           >
             Free Play
           </button>
           <button
             className={`nav-btn ${view === 'stats' ? 'active' : ''}`}
-            onClick={() => setView('stats')}
+            onClick={() => { setView('stats'); setMenuOpen(false); }}
           >
             Stats
           </button>
           <button
             className={`nav-btn ${view === 'how' ? 'active' : ''}`}
-            onClick={() => setView('how')}
+            onClick={() => { setView('how'); setMenuOpen(false); }}
           >
             How to Play
           </button>

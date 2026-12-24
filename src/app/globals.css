@@ -128,6 +128,59 @@ body {
 
 .theme-toggle:hover { color: var(--fg); }
 
+/* ── Hamburger ── */
+.hamburger {
+  display: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  position: relative;
+  z-index: 200;
+}
+
+.hamburger span {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: var(--fg);
+  margin: 4px auto;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.hamburger.open span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+@media (max-width: 768px) {
+  .hamburger { display: block; }
+  .header-nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    z-index: 150;
+  }
+  .header-nav.open {
+    display: flex;
+  }
+  .header-nav.open .nav-btn {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+  }
+  .header-nav.open .theme-toggle {
+    font-size: 0.875rem;
+    margin-left: 0;
+  }
+}
+
 /* ── Main ── */
 .main-content {
   flex: 1;
@@ -191,7 +244,7 @@ body {
 
 .start-word-text {
   font-family: var(--font-serif);
-  font-size: 6rem;
+  font-size: clamp(4rem, 15vw, 12rem);
   font-weight: 400;
   color: var(--fg);
   letter-spacing: -0.03em;
@@ -244,10 +297,16 @@ body {
 }
 
 /* Word size = tier. This IS the visual feedback. */
-.chain-link[data-tier="direct"] .chain-link-word { font-size: 2rem; }
-.chain-link[data-tier="medium"] .chain-link-word { font-size: 3rem; }
-.chain-link[data-tier="creative"] .chain-link-word { font-size: 4rem; font-style: italic; }
-.chain-link[data-tier="brilliant"] .chain-link-word { font-size: 6rem; font-style: italic; letter-spacing: -0.03em; }
+.chain-link[data-tier="direct"] .chain-link-word { font-size: clamp(1.5rem, 3vw, 2rem); }
+.chain-link[data-tier="medium"] .chain-link-word { font-size: clamp(2rem, 5vw, 3rem); }
+.chain-link[data-tier="creative"] .chain-link-word { font-size: clamp(2.5rem, 7vw, 4.5rem); font-style: italic; }
+.chain-link[data-tier="brilliant"] .chain-link-word { font-size: clamp(3rem, 10vw, 6rem); font-style: italic; letter-spacing: -0.03em; }
+
+/* Score-based color intensity */
+.chain-link[data-tier="direct"] .chain-link-pts { color: #B87070; }
+.chain-link[data-tier="medium"] .chain-link-pts { color: #D45555; }
+.chain-link[data-tier="creative"] .chain-link-pts { color: var(--red); }
+.chain-link[data-tier="brilliant"] .chain-link-pts { color: var(--red); text-shadow: 0 0 12px rgba(220, 38, 38, 0.4); }
 
 .chain-link-pts {
   font-family: var(--font-mono);
@@ -304,16 +363,17 @@ body {
   flex: 1;
   padding: 12px 0;
   border: none;
-  border-bottom: 1px solid var(--connector);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
   background: transparent;
   color: var(--fg);
   font-family: var(--font-serif);
   font-size: 1.25rem;
   outline: none;
-  transition: border-color 0.15s;
+  caret-color: var(--red);
+  transition: border-color 0.2s;
 }
 
-.word-input:focus { border-color: var(--fg); }
+.word-input:focus { border-bottom-color: var(--red); }
 
 .word-input::placeholder {
   color: var(--muted);
@@ -327,7 +387,7 @@ body {
   padding: 10px 0;
   border: none;
   background: transparent;
-  color: var(--fg);
+  color: var(--red);
   font-size: 1.25rem;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -654,15 +714,8 @@ body {
 
 /* ── Responsive ── */
 @media (max-width: 640px) {
-  .app-header { padding: 16px 16px 0; }
-  .header-nav { gap: 10px; }
-  .nav-btn { font-size: 0.625rem; }
+  .app-header { padding: 16px; }
   .main-content { padding: 32px 16px 80px; }
-  .start-word-text { font-size: 3.5rem; }
-  .chain-link[data-tier="direct"] .chain-link-word { font-size: 1.5rem; }
-  .chain-link[data-tier="medium"] .chain-link-word { font-size: 2rem; }
-  .chain-link[data-tier="creative"] .chain-link-word { font-size: 2.75rem; }
-  .chain-link[data-tier="brilliant"] .chain-link-word { font-size: 3.5rem; }
   .final-stats { gap: 32px; }
   .section-title, .stats-title { font-size: 2.25rem; }
 }
@@ -721,12 +774,16 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 48px 0 80px;
+  padding: 24px 0 64px;
+}
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
 }
 
 .landing-cta-button {
   display: inline-block;
-  padding: 14px 40px;
+  padding: 16px 48px;
   background: var(--red);
   color: #FFFFFF;
   font-family: var(--font-mono);
@@ -735,6 +792,17 @@ body {
   text-decoration: none;
   letter-spacing: 0.02em;
   transition: opacity 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-cta-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 3s infinite;
 }
 
 .landing-cta-button:hover { opacity: 0.85; }
@@ -750,7 +818,7 @@ body {
 .landing-chain-hero {
   max-width: 720px;
   width: 100%;
-  padding: 64px 0;
+  padding: 40px 0;
 }
 
 .landing-example-chain {
@@ -806,65 +874,54 @@ body {
   white-space: nowrap;
 }
 
-.landing-chain-word.start .landing-word-text { font-size: 2rem; }
-.landing-chain-word.direct .landing-word-text { font-size: 2rem; }
-.landing-chain-word.medium .landing-word-text { font-size: 3rem; }
-.landing-chain-word.creative .landing-word-text { font-size: 4rem; font-style: italic; }
-.landing-chain-word.brilliant .landing-word-text { font-size: 6rem; font-style: italic; letter-spacing: -0.03em; }
+.landing-chain-word.start .landing-word-text { font-size: clamp(1.5rem, 3vw, 2rem); }
+.landing-chain-word.direct .landing-word-text { font-size: clamp(1.5rem, 3vw, 2rem); }
+.landing-chain-word.medium .landing-word-text { font-size: clamp(2rem, 5vw, 3rem); }
+.landing-chain-word.creative .landing-word-text { font-size: clamp(2.5rem, 7vw, 4.5rem); font-style: italic; }
+.landing-chain-word.brilliant .landing-word-text { font-size: clamp(4rem, 12vw, 10rem); font-style: italic; letter-spacing: -0.03em; }
 
-/* Landing how section */
-.landing-how {
+/* Landing scoring card */
+.landing-scoring-card {
   max-width: 720px;
   width: 100%;
-  display: flex;
-  gap: 48px;
-  justify-content: center;
-  padding-bottom: 80px;
-  border-top: 1px solid var(--connector);
-  padding-top: 48px;
+  border: 1px solid var(--connector);
+  padding: 32px;
+  margin-bottom: 80px;
 }
 
-.landing-how-item { text-align: center; max-width: 180px; }
-
-.landing-how-label {
+.landing-scoring-title {
   font-family: var(--font-serif);
   font-size: 1.25rem;
   font-style: italic;
+  margin-bottom: 20px;
+}
+
+.landing-scoring-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.landing-scoring-item {
+  text-align: center;
+}
+
+.landing-scoring-range {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
   color: var(--red);
   display: block;
-  margin-bottom: 8px;
+  line-height: 1;
+  margin-bottom: 4px;
 }
 
-.landing-how-text {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* Landing scoring bar */
-.landing-scoring {
-  max-width: 720px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-bottom: 120px;
+.landing-scoring-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   color: var(--muted);
   letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-
-.landing-score-tier em {
-  font-style: normal;
-  color: var(--red);
-  font-weight: 500;
-}
-
-.landing-score-sep { opacity: 0.3; }
 
 /* Landing footer */
 .landing-footer {
@@ -883,12 +940,10 @@ body {
   .landing-hero { padding-top: 8vh; }
   .landing-title { font-size: 3.5rem; }
   .landing-subtitle { font-size: 1rem; }
-  .landing-chain-hero { padding: 40px 0; }
-  .landing-chain-word.creative .landing-word-text { font-size: 2.75rem; }
-  .landing-chain-word.brilliant .landing-word-text { font-size: 3.5rem; }
-  .landing-how { flex-direction: column; align-items: center; gap: 32px; }
-  .landing-scoring { padding-bottom: 60px; }
+  .landing-chain-hero { padding: 24px 0; }
   .landing-cta-button { width: 100%; text-align: center; }
+  .landing-scoring-grid { grid-template-columns: repeat(2, 1fr); }
+  .landing-scoring-card { padding: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
