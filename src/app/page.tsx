@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameBoard from '@/components/GameBoard';
 import StatsPanel from '@/components/StatsPanel';
@@ -12,18 +12,27 @@ export default function Home() {
   const [view, setView] = useState<View>('daily');
   const [freeplayWord, setFreeplayWord] = useState('');
   const [freeplayStarted, setFreeplayStarted] = useState(false);
-  const [lightMode, setLightMode] = useState(false);
+  const [dark, setDark] = useState(false);
 
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
 
+  useEffect(() => {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) {
+      setDark(true);
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, []);
+
   function toggleTheme() {
-    setLightMode(!lightMode);
-    document.documentElement.classList.toggle('light');
+    const next = !dark;
+    setDark(next);
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
   }
 
   return (
-    <div className={`app ${lightMode ? 'light' : ''}`}>
+    <div className="app">
       <header className="app-header">
         <div className="header-left">
           <h1 className="logo" onClick={() => { setView('daily'); setFreeplayStarted(false); }}>
@@ -56,7 +65,7 @@ export default function Home() {
             How to Play
           </button>
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
-            {lightMode ? '🌙' : '☀️'}
+            {dark ? '☀️' : '🌙'}
           </button>
         </nav>
       </header>
@@ -66,9 +75,10 @@ export default function Home() {
           {view === 'daily' && (
             <motion.div
               key="daily"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
             >
               <GameBoard mode="daily" />
             </motion.div>
@@ -77,9 +87,10 @@ export default function Home() {
           {view === 'freeplay' && (
             <motion.div
               key="freeplay"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
             >
               {!freeplayStarted ? (
                 <div className="freeplay-setup">
@@ -114,9 +125,10 @@ export default function Home() {
           {view === 'stats' && (
             <motion.div
               key="stats"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
             >
               <StatsPanel />
             </motion.div>
@@ -125,32 +137,41 @@ export default function Home() {
           {view === 'how' && (
             <motion.div
               key="how"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
               className="how-to-play"
             >
               <h2 className="section-title">How to Play</h2>
               <div className="rules-grid">
                 <div className="rule-card">
-                  <span className="rule-emoji">🎯</span>
-                  <h3>Start with today&apos;s topic</h3>
-                  <p>Every day has a new starting word — same for everyone, like Wordle.</p>
+                  <span className="rule-emoji">01</span>
+                  <div>
+                    <h3>Start with today&apos;s topic</h3>
+                    <p>Every day has a new starting word — same for everyone, like Wordle.</p>
+                  </div>
                 </div>
                 <div className="rule-card">
-                  <span className="rule-emoji">🔗</span>
-                  <h3>Chain connected words</h3>
-                  <p>Type a word or phrase that connects to the previous one. AI judges the link.</p>
+                  <span className="rule-emoji">02</span>
+                  <div>
+                    <h3>Chain connected words</h3>
+                    <p>Type a word or phrase that connects to the previous one. AI judges the link.</p>
+                  </div>
                 </div>
                 <div className="rule-card">
-                  <span className="rule-emoji">🎨</span>
-                  <h3>Be creative</h3>
-                  <p>Obvious links score low. Creative, cross-domain connections score big.</p>
+                  <span className="rule-emoji">03</span>
+                  <div>
+                    <h3>Be creative</h3>
+                    <p>Obvious links score low. Creative, cross-domain connections score big.</p>
+                  </div>
                 </div>
                 <div className="rule-card">
-                  <span className="rule-emoji">💥</span>
-                  <h3>Don&apos;t break the chain</h3>
-                  <p>If AI can&apos;t find any real connection, your chain breaks and the game ends.</p>
+                  <span className="rule-emoji">04</span>
+                  <div>
+                    <h3>Don&apos;t break the chain</h3>
+                    <p>If AI can&apos;t find any real connection, your chain breaks and the game ends.</p>
+                  </div>
                 </div>
               </div>
 
@@ -158,22 +179,22 @@ export default function Home() {
                 <h3 className="scoring-title">Scoring</h3>
                 <div className="score-tiers">
                   <div className="score-tier" style={{ '--tier-color': 'var(--tier-direct)' } as React.CSSProperties}>
-                    <span className="tier-range">1-3 pts</span>
+                    <span className="tier-range">1–3 pts</span>
                     <span className="tier-name">Direct</span>
                     <span className="tier-desc">Synonym, subcategory, obvious</span>
                   </div>
                   <div className="score-tier" style={{ '--tier-color': 'var(--tier-medium)' } as React.CSSProperties}>
-                    <span className="tier-range">4-6 pts</span>
+                    <span className="tier-range">4–6 pts</span>
                     <span className="tier-name">Medium</span>
                     <span className="tier-desc">Same domain, clearly related</span>
                   </div>
                   <div className="score-tier" style={{ '--tier-color': 'var(--tier-creative)' } as React.CSSProperties}>
-                    <span className="tier-range">7-10 pts</span>
+                    <span className="tier-range">7–10 pts</span>
                     <span className="tier-name">Creative</span>
                     <span className="tier-desc">Cross-domain, lateral thinking</span>
                   </div>
                   <div className="score-tier" style={{ '--tier-color': 'var(--tier-brilliant)' } as React.CSSProperties}>
-                    <span className="tier-range">11-15 pts</span>
+                    <span className="tier-range">11–15 pts</span>
                     <span className="tier-name">Brilliant</span>
                     <span className="tier-desc">Surprising but defensible leap</span>
                   </div>
