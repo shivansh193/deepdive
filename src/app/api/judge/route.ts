@@ -7,26 +7,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing words' }, { status: 400 });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
     return NextResponse.json(fallbackJudge(previousWord, newWord));
   }
 
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        temperature: 0.3,
-        messages: [
-          {
-            role: 'system',
-            content: `You are a knowledge connection judge for a word chain game. Given two words/concepts, determine if there is a real, defensible connection between them.
+    const systemPrompt = `You are a knowledge connection judge for a word chain game. Given two words/concepts, determine if there is a real, defensible connection between them.
 
 Score the connection:
 - 1-3: Direct/obvious (synonym, subcategory, immediate association)
@@ -37,18 +25,25 @@ Score the connection:
 
 Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one sentence explaining the connection or why it's invalid>", "valid": <boolean>}
 
-Be generous but honest. The game rewards creativity — if you can find ANY real connection, it's valid. Only mark invalid if truly no connection exists.`
-          },
-          {
-            role: 'user',
-            content: `Previous word: "${previousWord}"\nNew word: "${newWord}"\n\nJudge the connection.`
-          }
-        ],
-      }),
-    });
+Be generous but honest. The game rewards creativity — if you can find ANY real connection, it's valid. Only mark invalid if truly no connection exists.`;
+
+    const userPrompt = `Previous word: "${previousWord}"\nNew word: "${newWord}"\n\nJudge the connection.`;
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: { maxOutputTokens: 200, temperature: 0.3 },
+        }),
+      }
+    );
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
+    const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!content) {
       return NextResponse.json(fallbackJudge(previousWord, newWord));
