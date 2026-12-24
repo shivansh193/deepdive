@@ -1,0 +1,115 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(req: NextRequest) {
+  const { previousWord, newWord } = await req.json();
+
+  if (!previousWord || !newWord) {
+    return NextResponse.json({ error: 'Missing words' }, { status: 400 });
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    return NextResponse.json(fallbackJudge(previousWord, newWord));
+  }
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        temperature: 0.3,
+        messages: [
+          {
+            role: 'system',
+            content: `You are a knowledge connection judge for a word chain game. Given two words/concepts, determine if there is a real, defensible connection between them.
+
+Score the connection:
+- 1-3: Direct/obvious (synonym, subcategory, immediate association)
+- 4-6: Medium (same domain, clearly related concept)
+- 7-10: Creative but valid (cross-domain, lateral thinking, requires knowledge)
+- 11-15: Brilliant leap (surprising but defensible, requires deep/unusual knowledge)
+- 0: Invalid (no real connection exists)
+
+Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one sentence explaining the connection or why it's invalid>", "valid": <boolean>}
+
+Be generous but honest. The game rewards creativity — if you can find ANY real connection, it's valid. Only mark invalid if truly no connection exists.`
+          },
+          {
+            role: 'user',
+            content: `Previous word: "${previousWord}"\nNew word: "${newWord}"\n\nJudge the connection.`
+          }
+        ],
+      }),
+    });
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content;
+
+    if (!content) {
+      return NextResponse.json(fallbackJudge(previousWord, newWord));
+    }
+
+    try {
+      const parsed = JSON.parse(content);
+      return NextResponse.json({
+        score: Math.max(0, Math.min(15, parsed.score || 0)),
+        explanation: parsed.explanation || 'Connection judged.',
+        valid: parsed.valid !== false,
+      });
+    } catch {
+      return NextResponse.json(fallbackJudge(previousWord, newWord));
+    }
+  } catch {
+    return NextResponse.json(fallbackJudge(previousWord, newWord));
+  }
+}
+
+function fallbackJudge(prev: string, next: string): { score: number; explanation: string; valid: boolean } {
+  const p = prev.toLowerCase();
+  const n = next.toLowerCase();
+
+  if (p === n) {
+    return { score: 0, explanation: "Can't use the same word!", valid: false };
+  }
+
+  if (p.includes(n) || n.includes(p)) {
+    return { score: 2, explanation: `"${next}" is directly derived from "${prev}".`, valid: true };
+  }
+
+  const domains: Record<string, string[]> = {
+    tech: ['computer', 'silicon', 'code', 'software', 'hardware', 'internet', 'data', 'algorithm', 'binary', 'chip', 'processor', 'digital', 'program', 'network', 'server', 'cloud', 'ai', 'robot', 'machine', 'electric', 'circuit', 'transistor', 'byte', 'pixel'],
+    nature: ['ocean', 'forest', 'river', 'mountain', 'tree', 'flower', 'animal', 'bird', 'fish', 'sky', 'rain', 'sun', 'moon', 'star', 'earth', 'wind', 'cloud', 'sand', 'rock', 'wave', 'coral', 'glacier', 'volcano', 'cave', 'seed', 'root'],
+    science: ['gravity', 'atom', 'molecule', 'energy', 'force', 'mass', 'light', 'heat', 'sound', 'wave', 'quantum', 'physics', 'chemistry', 'biology', 'evolution', 'dna', 'cell', 'element', 'carbon', 'oxygen', 'hydrogen', 'magnetism', 'electron'],
+    art: ['music', 'painting', 'sculpture', 'dance', 'theater', 'poetry', 'color', 'canvas', 'brush', 'rhythm', 'melody', 'harmony', 'composition', 'design', 'architecture', 'photography', 'film', 'ink', 'pigment', 'origami'],
+    food: ['cooking', 'spice', 'recipe', 'kitchen', 'bread', 'tea', 'coffee', 'sugar', 'salt', 'fermentation', 'honey', 'grain', 'harvest', 'feast', 'flavor', 'herb'],
+    history: ['ancient', 'empire', 'war', 'civilization', 'king', 'queen', 'castle', 'sword', 'silk', 'trade', 'map', 'compass', 'exploration', 'colony', 'revolution', 'fossil'],
+    material: ['glass', 'steel', 'wood', 'stone', 'marble', 'diamond', 'crystal', 'metal', 'gold', 'silver', 'copper', 'iron', 'bronze', 'ceramic', 'textile', 'bamboo', 'sandstone'],
+  };
+
+  const pDomains = new Set<string>();
+  const nDomains = new Set<string>();
+
+  for (const [domain, words] of Object.entries(domains)) {
+    if (words.some(w => p.includes(w) || w.includes(p))) pDomains.add(domain);
+    if (words.some(w => n.includes(w) || w.includes(n))) nDomains.add(domain);
+  }
+
+  const shared = Array.from(pDomains).filter(d => nDomains.has(d));
+
+  if (shared.length > 0) {
+    const score = shared.length > 1 ? 3 : 5;
+    return { score, explanation: `Both "${prev}" and "${next}" relate to ${shared.join(' and ')}.`, valid: true };
+  }
+
+  if (pDomains.size > 0 && nDomains.size > 0) {
+    return { score: 8, explanation: `"${next}" connects to "${prev}" across different knowledge domains — a creative leap.`, valid: true };
+  }
+
+  const score = 4 + Math.floor(Math.random() * 4);
+  return { score, explanation: `"${next}" has an interesting connection to "${prev}".`, valid: true };
+}
