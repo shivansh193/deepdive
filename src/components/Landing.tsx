@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { getDailyWord, getDayNumber, getTodayStr } from '@/lib/game';
 
 const exampleChain = [
@@ -14,60 +16,71 @@ const exampleChain = [
 export default function Landing() {
   const todayWord = getDailyWord(getTodayStr());
   const dayNum = getDayNumber(getTodayStr());
+  const [revealed, setRevealed] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRevealed(prev => {
+        if (prev >= exampleChain.length) {
+          clearInterval(timer);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 400);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="landing">
       <section className="landing-hero landing-fade" style={{ animationDelay: '0s' }}>
         <h1 className="landing-title">DeepDive</h1>
         <p className="landing-subtitle">How deep can you go?</p>
-        <p className="landing-desc">
-          A daily knowledge chain game. Connect ideas. Score points. Go deeper.
-        </p>
-        <Link href="/play" className="landing-cta">
-          Play today&apos;s challenge →
-        </Link>
-        <p className="landing-meta">
-          Day {dayNum.toLocaleString()} · Starts with: {todayWord}
-        </p>
       </section>
 
-      <section className="landing-example landing-fade" style={{ animationDelay: '0.15s' }}>
+      <section className="landing-chain-hero landing-fade" style={{ animationDelay: '0.1s' }}>
         <div className="landing-example-chain">
-          {exampleChain.map((item) => (
-            <div key={item.word} className={`landing-chain-word ${item.size}`}>
+          {exampleChain.map((item, i) => (
+            <motion.div
+              key={item.word}
+              className={`landing-chain-word ${item.size}`}
+              initial={{ opacity: 0, scale: 0.5, x: -20 }}
+              animate={i < revealed ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.5, x: -20 }}
+              transition={{ type: 'spring', damping: 20, stiffness: 200 }}
+            >
               {item.size === 'start' && <span className="landing-start-label">START</span>}
               <span className="landing-word-text">{item.word}</span>
               {item.pts && <span className="landing-word-pts">+{item.pts}</span>}
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
-      <section className="landing-steps landing-fade" style={{ animationDelay: '0.3s' }}>
-        <div className="landing-step">
-          <span className="landing-step-num">01</span>
-          <div>
-            <h3 className="landing-step-title">Get today&apos;s topic</h3>
-            <p className="landing-step-desc">Same word for everyone, every day.</p>
-          </div>
+      <section className="landing-cta-section landing-fade" style={{ animationDelay: '0.3s' }}>
+        <Link href="/play" className="landing-cta-button">
+          Play Today&apos;s Chain
+        </Link>
+        <p className="landing-meta">
+          Daily Challenge #{dayNum.toLocaleString()} · {todayWord}
+        </p>
+      </section>
+
+      <section className="landing-how landing-fade" style={{ animationDelay: '0.4s' }}>
+        <div className="landing-how-item">
+          <span className="landing-how-label">Start</span>
+          <p className="landing-how-text">Get today&apos;s word. Same for everyone.</p>
         </div>
-        <div className="landing-step">
-          <span className="landing-step-num">02</span>
-          <div>
-            <h3 className="landing-step-title">Build a chain</h3>
-            <p className="landing-step-desc">Type related concepts. AI judges each connection.</p>
-          </div>
+        <div className="landing-how-item">
+          <span className="landing-how-label">Chain</span>
+          <p className="landing-how-text">Type connections. AI judges each one.</p>
         </div>
-        <div className="landing-step">
-          <span className="landing-step-num">03</span>
-          <div>
-            <h3 className="landing-step-title">Go deeper</h3>
-            <p className="landing-step-desc">Creative connections score more. How deep can you go?</p>
-          </div>
+        <div className="landing-how-item">
+          <span className="landing-how-label">Dive</span>
+          <p className="landing-how-text">Creative leaps score more. Go deeper.</p>
         </div>
       </section>
 
-      <section className="landing-scoring landing-fade" style={{ animationDelay: '0.45s' }}>
+      <section className="landing-scoring landing-fade" style={{ animationDelay: '0.5s' }}>
         <span className="landing-score-tier">Obvious <em>1–3</em></span>
         <span className="landing-score-sep">·</span>
         <span className="landing-score-tier">Related <em>4–6</em></span>
@@ -78,7 +91,7 @@ export default function Landing() {
       </section>
 
       <footer className="landing-footer landing-fade" style={{ animationDelay: '0.6s' }}>
-        Built for ForgeHacks 2026 · AI + Education
+        A daily knowledge game — how deep can you go?
       </footer>
     </div>
   );

@@ -222,7 +222,7 @@ export default function PlayPage() {
       </main>
 
       <footer className="app-footer">
-        <p>#{dayNum} · {todayWord}</p>
+        <p>Daily Challenge #{dayNum} · {todayWord}</p>
       </footer>
     </div>
   );
