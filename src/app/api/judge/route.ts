@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { localJudge } from '@/lib/similarity';
+import { lookupConnection, findDailyChallenge } from '@/lib/daily-challenges';
 
 function isRealWord(word: string): boolean {
   const w = word.toLowerCase().trim();
@@ -15,7 +16,7 @@ function isRealWord(word: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  const { previousWord, newWord } = await req.json();
+  const { previousWord, newWord, startWord } = await req.json();
 
   if (!previousWord || !newWord) {
     return NextResponse.json({ error: 'Missing words' }, { status: 400 });
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
 
   if (!isRealWord(newWord)) {
     return NextResponse.json({ score: 0, explanation: `"${newWord}" doesn't appear to be a real word.`, valid: false });
+  }
+
+  const curated = lookupConnection(startWord || previousWord, newWord);
+  if (curated) {
+    return NextResponse.json({ score: curated.score, explanation: curated.explanation, valid: curated.score > 0 });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;

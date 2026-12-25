@@ -1,4 +1,5 @@
 export const MAX_CHAIN_LENGTH = 10;
+export const ENDLESS_MODE_MAX = 999;
 export const MAX_SCORE_PER_LINK = 15;
 
 export const DEPTH_THRESHOLDS: { minScore: number; label: string }[] = [
@@ -51,6 +52,29 @@ export interface GameState {
   gameOver: boolean;
   totalScore: number;
   date: string;
+  mode: 'daily' | 'endless';
+}
+
+export function getMaxChainLength(mode: 'daily' | 'endless'): number {
+  return mode === 'endless' ? ENDLESS_MODE_MAX : MAX_CHAIN_LENGTH;
+}
+
+export function getEndlessDepthLabel(linkIndex: number): string {
+  if (linkIndex < 3) return 'Surface';
+  if (linkIndex < 6) return 'Shallow';
+  if (linkIndex < 10) return 'Deep';
+  if (linkIndex < 15) return 'Abyss';
+  if (linkIndex < 25) return 'Mariana';
+  return 'Core';
+}
+
+export function getEndlessMinScore(linkIndex: number): number {
+  if (linkIndex < 3) return 1;
+  if (linkIndex < 6) return 3;
+  if (linkIndex < 10) return 5;
+  if (linkIndex < 15) return 5;
+  if (linkIndex < 25) return 7;
+  return 7;
 }
 
 export interface GameStats {
@@ -63,81 +87,9 @@ export interface GameStats {
   history: { date: string; chain: ChainLink[]; score: number }[];
 }
 
-const DAILY_WORDS = [
-  // Science & Physics (30)
-  'Gravity', 'Entropy', 'Photons', 'Quarks', 'Plasma', 'Fusion', 'Radiation',
-  'Antimatter', 'Relativity', 'Wavelength', 'Frequency', 'Magnetism', 'Inertia',
-  'Thermodynamics', 'Superconductors', 'Neutrinos', 'Isotopes', 'Catalysis',
-  'Osmosis', 'Polymers', 'Refraction', 'Diffusion', 'Resonance', 'Tensile',
-  'Viscosity', 'Elasticity', 'Capacitance', 'Interference', 'Spectrum', 'Friction',
-  // Nature & Earth (30)
-  'Ocean', 'Forests', 'Volcanoes', 'Glaciers', 'Coral', 'Tides', 'Caves',
-  'Mushrooms', 'Fossils', 'Seeds', 'Roots', 'Feathers', 'Migration', 'Echoes',
-  'Clouds', 'Lightning', 'Thunder', 'Wind', 'Sandstone', 'Earthquakes',
-  'Mangroves', 'Permafrost', 'Geysers', 'Stalactites', 'Pollen', 'Lichen',
-  'Estuaries', 'Monsoons', 'Erosion', 'Obsidian',
-  // Technology & Computing (30)
-  'Computers', 'Algorithms', 'Encryption', 'Transistors', 'Bandwidth', 'Latency',
-  'Compilers', 'Recursion', 'Protocols', 'Firmware', 'Databases', 'Vertices',
-  'Rendering', 'Hashing', 'Pagination', 'Serialization', 'Concurrency', 'Sockets',
-  'Tokenization', 'Virtualization', 'Containers', 'Telemetry', 'Parsers',
-  'Middleware', 'Caching', 'Indexing', 'Sharding', 'Pipelines', 'Kernels', 'Buffers',
-  // Art & Music (30)
-  'Music', 'Dance', 'Pottery', 'Origami', 'Pigments', 'Ink', 'Photography',
-  'Rhythm', 'Harmony', 'Counterpoint', 'Fresco', 'Mosaic', 'Calligraphy',
-  'Lithography', 'Impressionism', 'Chiaroscuro', 'Patina', 'Glaze', 'Timbre',
-  'Syncopation', 'Staccato', 'Vibrato', 'Crescendo', 'Fugue', 'Sonata',
-  'Etching', 'Woodcut', 'Lacquer', 'Tempera', 'Gouache',
-  // History & Civilization (30)
-  'Silk', 'Compass', 'Harbors', 'Maps', 'Bridges', 'Architecture', 'Chess',
-  'Aqueducts', 'Papyrus', 'Cuneiform', 'Astrolabe', 'Gunpowder', 'Movable Type',
-  'Sundials', 'Abacus', 'Hieroglyphs', 'Amphora', 'Colosseum', 'Ziggurats',
-  'Catacombs', 'Obelisks', 'Terracotta', 'Bazaars', 'Caravans', 'Galleons',
-  'Citadels', 'Monasteries', 'Guilds', 'Apprenticeship', 'Cartography',
-  // Food & Chemistry (30)
-  'Cooking', 'Fermentation', 'Spices', 'Tea', 'Honey', 'Perfume', 'Yeast',
-  'Caramelization', 'Emulsification', 'Distillation', 'Umami', 'Maillard',
-  'Sourdough', 'Brine', 'Infusion', 'Reduction', 'Tempering', 'Smoking',
-  'Pickling', 'Curing', 'Roux', 'Broth', 'Saffron', 'Vanilla', 'Cinnamon',
-  'Cardamom', 'Turmeric', 'Molasses', 'Vinegar', 'Rennet',
-  // Materials & Engineering (30)
-  'Glass', 'Steel', 'Carbon', 'Marble', 'Diamonds', 'Crystals', 'Bamboo',
-  'Textiles', 'Prisms', 'Mirrors', 'Concrete', 'Titanium', 'Graphene',
-  'Ceramics', 'Alloys', 'Fiberglass', 'Kevlar', 'Silicon', 'Plywood',
-  'Velvet', 'Porcelain', 'Enamel', 'Resin', 'Mortar', 'Rivets', 'Bearings',
-  'Turbines', 'Pistons', 'Gears', 'Pulleys',
-  // Biology & Medicine (30)
-  'DNA', 'Mitochondria', 'Neurons', 'Synapses', 'Enzymes', 'Antibodies',
-  'Hemoglobin', 'Chlorophyll', 'Mycelium', 'Collagen', 'Keratin', 'Melanin',
-  'Chromosomes', 'Ribosomes', 'Telomeres', 'Stem Cells', 'Microbiome',
-  'Platelets', 'Cartilage', 'Tendons', 'Ligaments', 'Marrow', 'Cortex',
-  'Dendrites', 'Axons', 'Retina', 'Cochlea', 'Alveoli', 'Villi', 'Capillaries',
-  // Space & Astronomy (30)
-  'Space', 'Astronomy', 'Nebula', 'Constellations', 'Shadows', 'Prisms',
-  'Pulsars', 'Quasars', 'Supernovae', 'Asteroids', 'Comets', 'Exoplanets',
-  'Red Giants', 'White Dwarfs', 'Black Holes', 'Dark Matter', 'Solar Wind',
-  'Magnetosphere', 'Heliopause', 'Accretion', 'Redshift', 'Parallax',
-  'Aphelion', 'Perihelion', 'Libration', 'Occultation', 'Albedo', 'Chromosphere',
-  'Regolith', 'Trojans',
-  // Language & Mind (30)
-  'Language', 'Memory', 'Dreams', 'Time', 'Color', 'Whispers', 'Metaphor',
-  'Syntax', 'Etymology', 'Palindromes', 'Mnemonics', 'Synesthesia', 'Paradox',
-  'Cognition', 'Perception', 'Intuition', 'Abstraction', 'Recursion',
-  'Semiotics', 'Phonemes', 'Morphemes', 'Prosody', 'Rhetoric', 'Allegory',
-  'Symbolism', 'Irony', 'Ambiguity', 'Duality', 'Emergence', 'Entropy',
-  // Mathematics & Logic (30)
-  'Mathematics', 'Infinity', 'Primes', 'Fractals', 'Topology', 'Symmetry',
-  'Probability', 'Matrices', 'Vectors', 'Tensors', 'Manifolds', 'Eigenvalues',
-  'Fibonacci', 'Logarithms', 'Calculus', 'Combinatorics', 'Graph Theory',
-  'Set Theory', 'Axioms', 'Proofs', 'Conjecture', 'Heuristics', 'Optimization',
-  'Convergence', 'Divergence', 'Transforms', 'Polynomials', 'Tangents',
-  'Gradients', 'Inflection',
-  // Geography & Culture (26)
-  'Fire', 'Bazaars', 'Textiles', 'Nomads', 'Steppes', 'Fjords', 'Archipelago',
-  'Confluence', 'Meridian', 'Equinox', 'Solstice', 'Monsoons', 'Terraces',
-  'Oasis', 'Tundra', 'Savanna', 'Taiga', 'Steppe', 'Delta', 'Plateau',
-  'Isthmus', 'Peninsula', 'Atoll', 'Lagoon', 'Strait', 'Watershed',
-];
+import { DAILY_CHALLENGES } from './daily-challenges';
+
+const DAILY_WORDS = DAILY_CHALLENGES.map(c => c.startWord);
 
 function seededIndex(daysSinceEpoch: number, listLength: number): number {
   let hash = daysSinceEpoch * 2654435761;

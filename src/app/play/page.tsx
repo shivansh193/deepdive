@@ -7,7 +7,7 @@ import GameBoard from '@/components/GameBoard';
 import StatsPanel from '@/components/StatsPanel';
 import { getDailyWord, getDayNumber, getTodayStr } from '@/lib/game';
 
-type View = 'daily' | 'freeplay' | 'stats' | 'how';
+type View = 'daily' | 'endless' | 'freeplay' | 'stats' | 'how';
 
 export default function PlayPage() {
   const [view, setView] = useState<View>('daily');
@@ -66,6 +66,12 @@ export default function PlayPage() {
             Daily
           </button>
           <button
+            className={`nav-btn ${view === 'endless' ? 'active' : ''}`}
+            onClick={() => { setView('endless'); setMenuOpen(false); }}
+          >
+            Endless
+          </button>
+          <button
             className={`nav-btn ${view === 'freeplay' ? 'active' : ''}`}
             onClick={() => { setView('freeplay'); setFreeplayStarted(false); setMenuOpen(false); }}
           >
@@ -100,6 +106,18 @@ export default function PlayPage() {
               transition={{ duration: 0.2 }}
             >
               <GameBoard mode="daily" />
+            </motion.div>
+          )}
+
+          {view === 'endless' && mounted && (
+            <motion.div
+              key="endless"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+            >
+              <GameBoard mode="endless" freeplayWord={todayWord} />
             </motion.div>
           )}
 

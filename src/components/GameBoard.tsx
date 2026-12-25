@@ -6,20 +6,28 @@ import {
   GameState, ChainLink as ChainLinkType, getDailyWord, getDayNumber,
   getTodayStr, getTierFromScore, loadGame, saveGame, loadStats,
   saveStats, generateShareText, MAX_CHAIN_LENGTH, getScorePercentage, getGrade,
-  getMinScoreForLink, getDepthLabel,
+  getMinScoreForLink, getDepthLabel, getMaxChainLength, getEndlessDepthLabel, getEndlessMinScore,
 } from '@/lib/game';
 import ChainLinkCard from './ChainLink';
 
 interface Props {
-  mode: 'daily' | 'freeplay' | 'archive';
+  mode: 'daily' | 'endless' | 'freeplay' | 'archive';
   dateStr?: string;
   freeplayWord?: string;
 }
 
 export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
   const effectiveDate = dateStr || getTodayStr();
-  const startWord = mode === 'freeplay' && freeplayWord ? freeplayWord : getDailyWord(effectiveDate);
+  const startWord = (mode === 'freeplay' || mode === 'endless') && freeplayWord ? freeplayWord : getDailyWord(effectiveDate);
   const dayNum = getDayNumber(effectiveDate);
+  const maxChain = getMaxChainLength(mode === 'endless' ? 'endless' : 'daily');
+
+  const currentDepthLabel = mode === 'endless'
+    ? getEndlessDepthLabel
+    : getDepthLabel;
+  const currentMinScore = mode === 'endless'
+    ? getEndlessMinScore
+    : getMinScoreForLink;
 
   const [game, setGame] = useState<GameState>(() => {
     if (mode === 'daily' || mode === 'archive') {
@@ -32,6 +40,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
       gameOver: false,
       totalScore: 0,
       date: effectiveDate,
+      mode: mode === 'endless' ? 'endless' : 'daily',
     };
   });
 
@@ -82,7 +91,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
       const res = await fetch('/api/judge', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ previousWord, newWord: word }),
+        body: JSON.stringify({ previousWord, newWord: word, startWord: game.startWord }),
       });
       const result = await res.json();
 
@@ -100,9 +109,9 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
 
         setError(result.explanation || 'No valid connection found. Chain broken!');
         setShowShare(true);
-      } else if (result.score < getMinScoreForLink(game.chain.length)) {
-        const minRequired = getMinScoreForLink(game.chain.length);
-        const depth = getDepthLabel(game.chain.length);
+      } else if (result.score < currentMinScore(game.chain.length)) {
+        const minRequired = currentMinScore(game.chain.length);
+        const depth = currentDepthLabel(game.chain.length);
         const newGame: GameState = {
           ...game,
           gameOver: true,
@@ -114,7 +123,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           updateStats(newGame);
         }
 
-        setError(`Not deep enough. ${depth} depth needs ${minRequired}+, got ${result.score}. ${result.explanation}`);
+        setError(`Too obvious for ${depth} depth — need a more creative connection (${minRequired}+ pts, got ${result.score}). ${result.explanation}`);
         setShowShare(true);
       } else {
         const link: ChainLinkType = {
@@ -125,7 +134,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         };
 
         const newChain = [...game.chain, link];
-        const chainComplete = newChain.length >= MAX_CHAIN_LENGTH;
+        const chainComplete = newChain.length >= maxChain;
 
         const newGame: GameState = {
           ...game,
@@ -207,6 +216,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         <div className="game-meta">
           {mode === 'daily' && <span className="day-label">Day {dayNum}</span>}
           {mode === 'archive' && <span className="day-label">Archive · Day {dayNum}</span>}
+          {mode === 'endless' && <span className="day-label">Endless Mode</span>}
           {mode === 'freeplay' && <span className="day-label">Free Play</span>}
         </div>
         <div className="score-display">
@@ -260,11 +270,11 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         <div className="input-area">
           <div className="input-context">
             <span className="input-from">From: <strong>{previousWord}</strong></span>
-            <span className="chain-count">{game.chain.length}/{MAX_CHAIN_LENGTH} links</span>
+            <span className="chain-count">{game.chain.length}{mode !== 'endless' ? `/${MAX_CHAIN_LENGTH}` : ''} links</span>
           </div>
           <div className="depth-indicator">
-            <span className="depth-label">{getDepthLabel(game.chain.length)}</span>
-            <span className="depth-req">min score {getMinScoreForLink(game.chain.length)}+</span>
+            <span className="depth-label">{currentDepthLabel(game.chain.length)}</span>
+            <span className="depth-req">min score {currentMinScore(game.chain.length)}+</span>
           </div>
 
           <form onSubmit={handleSubmit} className="input-form">
@@ -320,15 +330,15 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {game.chain.length >= MAX_CHAIN_LENGTH && (
-            <p className="chain-complete-msg">Chain complete — {MAX_CHAIN_LENGTH} links deep</p>
+          {game.chain.length >= maxChain && (
+            <p className="chain-complete-msg">Chain complete — {maxChain} links deep</p>
           )}
-          {game.gameOver && error && game.chain.length < MAX_CHAIN_LENGTH && (
+          {game.gameOver && error && game.chain.length < maxChain && (
             <p className="chain-break-msg">Chain broken — {error}</p>
           )}
           <div className="final-stats">
             <div className="final-stat">
-              <span className="final-stat-value">{game.chain.length}/{MAX_CHAIN_LENGTH}</span>
+              <span className="final-stat-value">{game.chain.length}{mode !== 'endless' ? `/${MAX_CHAIN_LENGTH}` : ''}</span>
               <span className="final-stat-label">Links</span>
             </div>
             <div className="final-stat">
