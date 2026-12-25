@@ -63,7 +63,7 @@ export default function Landing() {
 
       <section className="landing-hero landing-fade" style={{ animationDelay: '0s' }}>
         <h1 className="landing-title">DeepDive</h1>
-        <p className="landing-subtitle">How deep can you go?</p>
+        <p className="landing-subtitle">A daily word-chain game. Connect concepts — the more creative the link, the higher the score. AI judges every connection.</p>
       </section>
 
       <section className="landing-chain-hero landing-fade" style={{ animationDelay: '0.1s' }}>
