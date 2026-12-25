@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { localJudge } from '@/lib/similarity';
 
 function isRealWord(word: string): boolean {
   const w = word.toLowerCase().trim();
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
-    return NextResponse.json(fallbackJudge(previousWord, newWord));
+    return NextResponse.json(localJudge(previousWord, newWord));
   }
 
   try {
@@ -61,7 +62,7 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
 
     if (!response.ok) {
       console.error('Gemini API error:', response.status, response.statusText);
-      return NextResponse.json(fallbackJudge(previousWord, newWord));
+      return NextResponse.json(localJudge(previousWord, newWord));
     }
 
     const data = await response.json();
@@ -69,7 +70,7 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
 
     if (!content) {
       console.error('Gemini empty response:', JSON.stringify(data).slice(0, 200));
-      return NextResponse.json(fallbackJudge(previousWord, newWord));
+      return NextResponse.json(localJudge(previousWord, newWord));
     }
 
     try {
@@ -83,58 +84,11 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
       });
     } catch {
       console.error('Gemini parse error, raw content:', content.slice(0, 300));
-      return NextResponse.json(fallbackJudge(previousWord, newWord));
+      return NextResponse.json(localJudge(previousWord, newWord));
     }
   } catch (e) {
     console.error('Gemini fetch error:', e);
-    return NextResponse.json(fallbackJudge(previousWord, newWord));
+    return NextResponse.json(localJudge(previousWord, newWord));
   }
 }
 
-function fallbackJudge(prev: string, next: string): { score: number; explanation: string; valid: boolean } {
-  const p = prev.toLowerCase();
-  const n = next.toLowerCase();
-
-  if (p === n) {
-    return { score: 0, explanation: "Can't use the same word!", valid: false };
-  }
-
-  if (p.includes(n) || n.includes(p)) {
-    return { score: 2, explanation: `"${next}" is directly derived from "${prev}".`, valid: true };
-  }
-
-  const domains: Record<string, string[]> = {
-    tech: ['computer', 'silicon', 'code', 'software', 'hardware', 'internet', 'data', 'algorithm', 'binary', 'chip', 'processor', 'digital', 'program', 'network', 'server', 'cloud', 'ai', 'robot', 'machine', 'electric', 'circuit', 'transistor', 'byte', 'pixel'],
-    nature: ['ocean', 'forest', 'river', 'mountain', 'tree', 'flower', 'animal', 'bird', 'fish', 'sky', 'rain', 'sun', 'moon', 'star', 'earth', 'wind', 'cloud', 'sand', 'rock', 'wave', 'coral', 'glacier', 'volcano', 'cave', 'seed', 'root', 'geyser', 'yellowstone', 'hot spring', 'lava', 'magma', 'tectonic', 'erosion', 'fossil', 'mineral', 'crystal', 'permafrost', 'tundra', 'savanna', 'delta', 'canyon', 'plateau', 'mushroom', 'lichen', 'pollen', 'mangrove', 'estuary'],
-    science: ['gravity', 'atom', 'molecule', 'energy', 'force', 'mass', 'light', 'heat', 'sound', 'wave', 'quantum', 'physics', 'chemistry', 'biology', 'evolution', 'dna', 'cell', 'element', 'carbon', 'oxygen', 'hydrogen', 'magnetism', 'electron'],
-    art: ['music', 'painting', 'sculpture', 'dance', 'theater', 'poetry', 'color', 'canvas', 'brush', 'rhythm', 'melody', 'harmony', 'composition', 'design', 'architecture', 'photography', 'film', 'ink', 'pigment', 'origami'],
-    food: ['cooking', 'spice', 'recipe', 'kitchen', 'bread', 'tea', 'coffee', 'sugar', 'salt', 'fermentation', 'honey', 'grain', 'harvest', 'feast', 'flavor', 'herb'],
-    history: ['ancient', 'empire', 'war', 'civilization', 'king', 'queen', 'castle', 'sword', 'silk', 'trade', 'map', 'compass', 'exploration', 'colony', 'revolution', 'fossil'],
-    material: ['glass', 'steel', 'wood', 'stone', 'marble', 'diamond', 'crystal', 'metal', 'gold', 'silver', 'copper', 'iron', 'bronze', 'ceramic', 'textile', 'bamboo', 'sandstone'],
-  };
-
-  const pDomains = new Set<string>();
-  const nDomains = new Set<string>();
-
-  for (const [domain, words] of Object.entries(domains)) {
-    if (words.some(w => p.includes(w) || w.includes(p))) pDomains.add(domain);
-    if (words.some(w => n.includes(w) || w.includes(n))) nDomains.add(domain);
-  }
-
-  const shared = Array.from(pDomains).filter(d => nDomains.has(d));
-
-  if (shared.length > 0) {
-    const score = shared.length > 1 ? 3 : 5;
-    return { score, explanation: `Both "${prev}" and "${next}" relate to ${shared.join(' and ')}.`, valid: true };
-  }
-
-  if (pDomains.size > 0 && nDomains.size > 0) {
-    return { score: 7, explanation: `"${next}" connects to "${prev}" across different knowledge domains — a creative leap.`, valid: true };
-  }
-
-  if (pDomains.size === 0 && nDomains.size === 0) {
-    return { score: 0, explanation: `No clear connection between "${prev}" and "${next}".`, valid: false };
-  }
-
-  return { score: 0, explanation: `"${next}" doesn't have a strong enough connection to "${prev}".`, valid: false };
-}
