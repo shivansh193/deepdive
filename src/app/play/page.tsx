@@ -15,9 +15,15 @@ export default function PlayPage() {
   const [freeplayStarted, setFreeplayStarted] = useState(false);
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const todayWord = getDailyWord(getTodayStr());
-  const dayNum = getDayNumber(getTodayStr());
+  const todayStr = getTodayStr();
+  const todayWord = mounted ? getDailyWord(todayStr) : '';
+  const dayNum = mounted ? getDayNumber(todayStr) : 0;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -85,7 +91,7 @@ export default function PlayPage() {
 
       <main className="main-content">
         <AnimatePresence mode="wait">
-          {view === 'daily' && (
+          {view === 'daily' && mounted && (
             <motion.div
               key="daily"
               initial={{ opacity: 0, y: 6 }}
@@ -203,8 +209,8 @@ export default function PlayPage() {
                 <div className="rule-card">
                   <span className="rule-emoji">04</span>
                   <div>
-                    <h3>Don&apos;t break the chain</h3>
-                    <p>No real connection? Chain breaks, game over.</p>
+                    <h3>Go deeper to survive</h3>
+                    <p>As your chain grows, the minimum score rises. Surface (1+) → Shallow (3+) → Deep (5+) → Abyss (7+). Too-obvious connections break the chain.</p>
                   </div>
                 </div>
               </div>
@@ -255,7 +261,7 @@ export default function PlayPage() {
       </main>
 
       <footer className="app-footer">
-        <p>Daily Challenge #{dayNum} · {todayWord}</p>
+        <p>{mounted ? `Daily Challenge #${dayNum} · ${todayWord}` : '\u00A0'}</p>
       </footer>
     </div>
   );
