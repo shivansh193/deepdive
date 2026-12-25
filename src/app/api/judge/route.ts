@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { localJudge } from '@/lib/similarity';
-import { lookupConnection, findDailyChallenge } from '@/lib/daily-challenges';
+import { lookupConnection } from '@/lib/daily-challenges';
 
 function isRealWord(word: string): boolean {
   const w = word.toLowerCase().trim();

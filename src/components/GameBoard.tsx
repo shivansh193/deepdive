@@ -157,7 +157,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
     } finally {
       setJudging(false);
     }
-  }, [input, judging, previousWord, game, mode]);
+  }, [input, judging, previousWord, game, mode, currentDepthLabel, currentMinScore, maxChain]);
 
   function updateStats(finalGame: GameState) {
     const stats = loadStats();
