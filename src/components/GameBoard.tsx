@@ -6,6 +6,7 @@ import {
   GameState, ChainLink as ChainLinkType, getDailyWord, getDayNumber,
   getTodayStr, getTierFromScore, loadGame, saveGame, loadStats,
   saveStats, generateShareText, MAX_CHAIN_LENGTH, getScorePercentage, getGrade,
+  getMinScoreForLink, getDepthLabel,
 } from '@/lib/game';
 import ChainLinkCard from './ChainLink';
 
@@ -98,6 +99,22 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         }
 
         setError(result.explanation || 'No valid connection found. Chain broken!');
+        setShowShare(true);
+      } else if (result.score < getMinScoreForLink(game.chain.length)) {
+        const minRequired = getMinScoreForLink(game.chain.length);
+        const depth = getDepthLabel(game.chain.length);
+        const newGame: GameState = {
+          ...game,
+          gameOver: true,
+        };
+        setGame(newGame);
+
+        if (mode === 'daily') {
+          saveGame(newGame);
+          updateStats(newGame);
+        }
+
+        setError(`Not deep enough. ${depth} depth needs ${minRequired}+, got ${result.score}. ${result.explanation}`);
         setShowShare(true);
       } else {
         const link: ChainLinkType = {
@@ -244,6 +261,10 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           <div className="input-context">
             <span className="input-from">From: <strong>{previousWord}</strong></span>
             <span className="chain-count">{game.chain.length}/{MAX_CHAIN_LENGTH} links</span>
+          </div>
+          <div className="depth-indicator">
+            <span className="depth-label">{getDepthLabel(game.chain.length)}</span>
+            <span className="depth-req">min score {getMinScoreForLink(game.chain.length)}+</span>
           </div>
 
           <form onSubmit={handleSubmit} className="input-form">

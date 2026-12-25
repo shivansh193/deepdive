@@ -430,6 +430,30 @@ body {
 
 .word-input:focus { border-bottom-color: var(--red); }
 
+.depth-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.depth-label {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.depth-req {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
 .word-input::placeholder {
   color: var(--muted);
   font-family: var(--font-mono);

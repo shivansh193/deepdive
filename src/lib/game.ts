@@ -1,6 +1,29 @@
 export const MAX_CHAIN_LENGTH = 10;
 export const MAX_SCORE_PER_LINK = 15;
 
+export const DEPTH_THRESHOLDS: { minScore: number; label: string }[] = [
+  { minScore: 1, label: 'Surface' },
+  { minScore: 1, label: 'Surface' },
+  { minScore: 1, label: 'Surface' },
+  { minScore: 3, label: 'Shallow' },
+  { minScore: 3, label: 'Shallow' },
+  { minScore: 3, label: 'Shallow' },
+  { minScore: 5, label: 'Deep' },
+  { minScore: 5, label: 'Deep' },
+  { minScore: 5, label: 'Deep' },
+  { minScore: 7, label: 'Abyss' },
+];
+
+export function getMinScoreForLink(linkIndex: number): number {
+  if (linkIndex >= DEPTH_THRESHOLDS.length) return 7;
+  return DEPTH_THRESHOLDS[linkIndex].minScore;
+}
+
+export function getDepthLabel(linkIndex: number): string {
+  if (linkIndex >= DEPTH_THRESHOLDS.length) return 'Abyss';
+  return DEPTH_THRESHOLDS[linkIndex].label;
+}
+
 export function getScorePercentage(totalScore: number, chainLength: number): number {
   if (chainLength === 0) return 0;
   return Math.round((totalScore / (chainLength * MAX_SCORE_PER_LINK)) * 100);
@@ -41,25 +64,94 @@ export interface GameStats {
 }
 
 const DAILY_WORDS = [
-  'Computers', 'Music', 'Ocean', 'Fire', 'Architecture', 'Dreams',
-  'Gravity', 'Language', 'Forests', 'Time', 'Photography', 'Cooking',
-  'Space', 'Rivers', 'Mathematics', 'Color', 'Memory', 'Thunder',
-  'Chess', 'Silk', 'Volcanoes', 'Dance', 'Crystals', 'Wind',
-  'Astronomy', 'Tea', 'Maps', 'Lightning', 'Pottery', 'Shadows',
-  'Migration', 'Ink', 'Coral', 'Bridges', 'Echoes', 'Seeds',
-  'Tides', 'Glass', 'Rhythm', 'Fossils', 'Clouds', 'Steel',
-  'Perfume', 'Glaciers', 'Feathers', 'Magnetism', 'Honey', 'Caves',
-  'Origami', 'Mirrors', 'Spices', 'Diamonds', 'Wavelength', 'Roots',
-  'Bamboo', 'Nebula', 'Compass', 'Marble', 'Whispers', 'Carbon',
-  'Textiles', 'Earthquakes', 'Mushrooms', 'Harbors', 'Prisms',
-  'Sandstone', 'Algorithms', 'Pigments', 'Constellations', 'Fermentation',
+  // Science & Physics (30)
+  'Gravity', 'Entropy', 'Photons', 'Quarks', 'Plasma', 'Fusion', 'Radiation',
+  'Antimatter', 'Relativity', 'Wavelength', 'Frequency', 'Magnetism', 'Inertia',
+  'Thermodynamics', 'Superconductors', 'Neutrinos', 'Isotopes', 'Catalysis',
+  'Osmosis', 'Polymers', 'Refraction', 'Diffusion', 'Resonance', 'Tensile',
+  'Viscosity', 'Elasticity', 'Capacitance', 'Interference', 'Spectrum', 'Friction',
+  // Nature & Earth (30)
+  'Ocean', 'Forests', 'Volcanoes', 'Glaciers', 'Coral', 'Tides', 'Caves',
+  'Mushrooms', 'Fossils', 'Seeds', 'Roots', 'Feathers', 'Migration', 'Echoes',
+  'Clouds', 'Lightning', 'Thunder', 'Wind', 'Sandstone', 'Earthquakes',
+  'Mangroves', 'Permafrost', 'Geysers', 'Stalactites', 'Pollen', 'Lichen',
+  'Estuaries', 'Monsoons', 'Erosion', 'Obsidian',
+  // Technology & Computing (30)
+  'Computers', 'Algorithms', 'Encryption', 'Transistors', 'Bandwidth', 'Latency',
+  'Compilers', 'Recursion', 'Protocols', 'Firmware', 'Databases', 'Vertices',
+  'Rendering', 'Hashing', 'Pagination', 'Serialization', 'Concurrency', 'Sockets',
+  'Tokenization', 'Virtualization', 'Containers', 'Telemetry', 'Parsers',
+  'Middleware', 'Caching', 'Indexing', 'Sharding', 'Pipelines', 'Kernels', 'Buffers',
+  // Art & Music (30)
+  'Music', 'Dance', 'Pottery', 'Origami', 'Pigments', 'Ink', 'Photography',
+  'Rhythm', 'Harmony', 'Counterpoint', 'Fresco', 'Mosaic', 'Calligraphy',
+  'Lithography', 'Impressionism', 'Chiaroscuro', 'Patina', 'Glaze', 'Timbre',
+  'Syncopation', 'Staccato', 'Vibrato', 'Crescendo', 'Fugue', 'Sonata',
+  'Etching', 'Woodcut', 'Lacquer', 'Tempera', 'Gouache',
+  // History & Civilization (30)
+  'Silk', 'Compass', 'Harbors', 'Maps', 'Bridges', 'Architecture', 'Chess',
+  'Aqueducts', 'Papyrus', 'Cuneiform', 'Astrolabe', 'Gunpowder', 'Movable Type',
+  'Sundials', 'Abacus', 'Hieroglyphs', 'Amphora', 'Colosseum', 'Ziggurats',
+  'Catacombs', 'Obelisks', 'Terracotta', 'Bazaars', 'Caravans', 'Galleons',
+  'Citadels', 'Monasteries', 'Guilds', 'Apprenticeship', 'Cartography',
+  // Food & Chemistry (30)
+  'Cooking', 'Fermentation', 'Spices', 'Tea', 'Honey', 'Perfume', 'Yeast',
+  'Caramelization', 'Emulsification', 'Distillation', 'Umami', 'Maillard',
+  'Sourdough', 'Brine', 'Infusion', 'Reduction', 'Tempering', 'Smoking',
+  'Pickling', 'Curing', 'Roux', 'Broth', 'Saffron', 'Vanilla', 'Cinnamon',
+  'Cardamom', 'Turmeric', 'Molasses', 'Vinegar', 'Rennet',
+  // Materials & Engineering (30)
+  'Glass', 'Steel', 'Carbon', 'Marble', 'Diamonds', 'Crystals', 'Bamboo',
+  'Textiles', 'Prisms', 'Mirrors', 'Concrete', 'Titanium', 'Graphene',
+  'Ceramics', 'Alloys', 'Fiberglass', 'Kevlar', 'Silicon', 'Plywood',
+  'Velvet', 'Porcelain', 'Enamel', 'Resin', 'Mortar', 'Rivets', 'Bearings',
+  'Turbines', 'Pistons', 'Gears', 'Pulleys',
+  // Biology & Medicine (30)
+  'DNA', 'Mitochondria', 'Neurons', 'Synapses', 'Enzymes', 'Antibodies',
+  'Hemoglobin', 'Chlorophyll', 'Mycelium', 'Collagen', 'Keratin', 'Melanin',
+  'Chromosomes', 'Ribosomes', 'Telomeres', 'Stem Cells', 'Microbiome',
+  'Platelets', 'Cartilage', 'Tendons', 'Ligaments', 'Marrow', 'Cortex',
+  'Dendrites', 'Axons', 'Retina', 'Cochlea', 'Alveoli', 'Villi', 'Capillaries',
+  // Space & Astronomy (30)
+  'Space', 'Astronomy', 'Nebula', 'Constellations', 'Shadows', 'Prisms',
+  'Pulsars', 'Quasars', 'Supernovae', 'Asteroids', 'Comets', 'Exoplanets',
+  'Red Giants', 'White Dwarfs', 'Black Holes', 'Dark Matter', 'Solar Wind',
+  'Magnetosphere', 'Heliopause', 'Accretion', 'Redshift', 'Parallax',
+  'Aphelion', 'Perihelion', 'Libration', 'Occultation', 'Albedo', 'Chromosphere',
+  'Regolith', 'Trojans',
+  // Language & Mind (30)
+  'Language', 'Memory', 'Dreams', 'Time', 'Color', 'Whispers', 'Metaphor',
+  'Syntax', 'Etymology', 'Palindromes', 'Mnemonics', 'Synesthesia', 'Paradox',
+  'Cognition', 'Perception', 'Intuition', 'Abstraction', 'Recursion',
+  'Semiotics', 'Phonemes', 'Morphemes', 'Prosody', 'Rhetoric', 'Allegory',
+  'Symbolism', 'Irony', 'Ambiguity', 'Duality', 'Emergence', 'Entropy',
+  // Mathematics & Logic (30)
+  'Mathematics', 'Infinity', 'Primes', 'Fractals', 'Topology', 'Symmetry',
+  'Probability', 'Matrices', 'Vectors', 'Tensors', 'Manifolds', 'Eigenvalues',
+  'Fibonacci', 'Logarithms', 'Calculus', 'Combinatorics', 'Graph Theory',
+  'Set Theory', 'Axioms', 'Proofs', 'Conjecture', 'Heuristics', 'Optimization',
+  'Convergence', 'Divergence', 'Transforms', 'Polynomials', 'Tangents',
+  'Gradients', 'Inflection',
+  // Geography & Culture (26)
+  'Fire', 'Bazaars', 'Textiles', 'Nomads', 'Steppes', 'Fjords', 'Archipelago',
+  'Confluence', 'Meridian', 'Equinox', 'Solstice', 'Monsoons', 'Terraces',
+  'Oasis', 'Tundra', 'Savanna', 'Taiga', 'Steppe', 'Delta', 'Plateau',
+  'Isthmus', 'Peninsula', 'Atoll', 'Lagoon', 'Strait', 'Watershed',
 ];
+
+function seededIndex(daysSinceEpoch: number, listLength: number): number {
+  let hash = daysSinceEpoch * 2654435761;
+  hash = ((hash >>> 16) ^ hash) * 0x45d9f3b;
+  hash = ((hash >>> 16) ^ hash) * 0x45d9f3b;
+  hash = (hash >>> 16) ^ hash;
+  return ((hash % listLength) + listLength) % listLength;
+}
 
 export function getDailyWord(dateStr?: string): string {
   const date = dateStr ? new Date(dateStr) : new Date();
   const epoch = new Date('2024-01-01');
   const daysSinceEpoch = Math.floor((date.getTime() - epoch.getTime()) / (1000 * 60 * 60 * 24));
-  return DAILY_WORDS[((daysSinceEpoch % DAILY_WORDS.length) + DAILY_WORDS.length) % DAILY_WORDS.length];
+  return DAILY_WORDS[seededIndex(daysSinceEpoch, DAILY_WORDS.length)];
 }
 
 export function getDayNumber(dateStr?: string): number {
@@ -132,5 +224,7 @@ export function generateShareText(game: GameState, dayNum: number): string {
       case 'brilliant': return '🟠';
     }
   }).join('');
-  return `🧠 DeepDive Day ${dayNum}\n${chainWords}\n${tierEmojis}\n${game.chain.length} links · ${game.totalScore} pts\nhttps://deepdive-game.vercel.app`;
+  const pct = getScorePercentage(game.totalScore, game.chain.length);
+  const grade = getGrade(pct);
+  return `🧠 DeepDive Day ${dayNum}\n${chainWords}\n${tierEmojis}\n${game.chain.length}/${MAX_CHAIN_LENGTH} links · ${game.totalScore} pts · ${pct}% ${grade}\nhttps://deepdive-kohl-theta.vercel.app`;
 }
