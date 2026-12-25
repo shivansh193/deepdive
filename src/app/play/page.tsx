@@ -37,7 +37,11 @@ export default function PlayPage() {
     <div className="app">
       <header className="app-header">
         <div className="header-left">
-          <Link href="/" className="logo">
+          <Link href="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v14M12 17l-4-4M12 17l4-4" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M5 21h14" stroke="#EF4444" strokeWidth="1.5" strokeLinecap="round" opacity="0.4"/>
+            </svg>
             deepdive
           </Link>
         </div>
