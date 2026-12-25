@@ -208,11 +208,17 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         {judging && (
             <motion.div
               className="diving-indicator"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3 }}
             >
-              <span className="diving-text">Diving deeper...</span>
+              <span className="diving-text">Diving deeper</span>
+              <span className="diving-dots">
+                <span style={{ animation: 'blink 1.4s infinite 0s' }}>.</span>
+                <span style={{ animation: 'blink 1.4s infinite 0.2s' }}>.</span>
+                <span style={{ animation: 'blink 1.4s infinite 0.4s' }}>.</span>
+              </span>
             </motion.div>
           )}
         <div ref={chainEndRef} />

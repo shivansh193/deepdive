@@ -383,6 +383,17 @@ body {
   50% { opacity: 1; }
 }
 
+.diving-dots span {
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+@keyframes blink {
+  0%, 60%, 100% { opacity: 0.2; }
+  30% { opacity: 1; }
+}
+
 .word-input {
   flex: 1;
   padding: 12px 0;
