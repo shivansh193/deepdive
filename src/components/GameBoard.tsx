@@ -191,7 +191,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
       </div>
 
       <div className="start-word">
-        <h2 className="start-word-text">{game.startWord}</h2>
+        <h2 className="start-word-text">{game.startWord}<span className="start-word-caret" /></h2>
       </div>
 
       <div className="chain-container">
