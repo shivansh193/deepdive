@@ -315,6 +315,11 @@ body {
 .chain-link[data-tier="creative"] .chain-link-pts { color: var(--red); }
 .chain-link[data-tier="brilliant"] .chain-link-pts { color: var(--red); text-shadow: 0 0 12px rgba(220, 38, 38, 0.4); }
 
+.chain-link[data-tier="direct"] { border-left: 2px solid rgba(184, 112, 112, 0.2); padding-left: 12px; }
+.chain-link[data-tier="medium"] { border-left: 2px solid rgba(212, 85, 85, 0.3); padding-left: 12px; }
+.chain-link[data-tier="creative"] { border-left: 2px solid rgba(220, 38, 38, 0.4); padding-left: 12px; }
+.chain-link[data-tier="brilliant"] { border-left: 3px solid rgba(220, 38, 38, 0.6); padding-left: 12px; box-shadow: -4px 0 12px rgba(220, 38, 38, 0.1); }
+
 .chain-link-pts {
   font-family: var(--font-mono);
   font-size: 0.75rem;
