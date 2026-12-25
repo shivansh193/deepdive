@@ -73,16 +73,20 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
     }
 
     try {
-      const parsed = JSON.parse(content);
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('No JSON object found');
+      const parsed = JSON.parse(jsonMatch[0]);
       return NextResponse.json({
         score: Math.max(0, Math.min(15, parsed.score || 0)),
         explanation: parsed.explanation || 'Connection judged.',
         valid: parsed.valid !== false,
       });
     } catch {
+      console.error('Gemini parse error, raw content:', content.slice(0, 300));
       return NextResponse.json(fallbackJudge(previousWord, newWord));
     }
-  } catch {
+  } catch (e) {
+    console.error('Gemini fetch error:', e);
     return NextResponse.json(fallbackJudge(previousWord, newWord));
   }
 }
