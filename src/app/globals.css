@@ -1097,6 +1097,10 @@ body {
   .landing-scoring-card { padding: 24px; }
 }
 
+button:active:not(:disabled), a:active {
+  transform: scale(0.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
