@@ -499,7 +499,22 @@ body {
   letter-spacing: 0.08em;
 }
 
-.final-stats { display: flex; gap: 48px; }
+.chain-complete-msg {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.score-separator {
+  color: var(--muted);
+  margin: 0 4px;
+  font-size: 0.75rem;
+}
+
+.final-stats { display: flex; gap: 32px; flex-wrap: wrap; }
 
 .final-stat {
   display: flex;

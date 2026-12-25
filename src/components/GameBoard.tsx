@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   GameState, ChainLink as ChainLinkType, getDailyWord, getDayNumber,
   getTodayStr, getTierFromScore, loadGame, saveGame, loadStats,
-  saveStats, generateShareText,
+  saveStats, generateShareText, MAX_CHAIN_LENGTH, getScorePercentage, getGrade,
 } from '@/lib/game';
 import ChainLinkCard from './ChainLink';
 
@@ -107,15 +107,23 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           tier: getTierFromScore(result.score),
         };
 
+        const newChain = [...game.chain, link];
+        const chainComplete = newChain.length >= MAX_CHAIN_LENGTH;
+
         const newGame: GameState = {
           ...game,
-          chain: [...game.chain, link],
+          chain: newChain,
           totalScore: game.totalScore + result.score,
+          gameOver: chainComplete,
         };
         setGame(newGame);
 
         if (mode === 'daily') {
           saveGame(newGame);
+          if (chainComplete) {
+            updateStats(newGame);
+            setShowShare(true);
+          }
         }
       }
     } catch {
@@ -187,6 +195,13 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         <div className="score-display">
           <span className="score-value">{game.totalScore}</span>
           <span className="score-label">pts</span>
+          {game.chain.length > 0 && (
+            <>
+              <span className="score-separator">·</span>
+              <span className="score-value">{getScorePercentage(game.totalScore, game.chain.length)}%</span>
+              <span className="score-label">{getGrade(getScorePercentage(game.totalScore, game.chain.length))}</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -228,7 +243,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         <div className="input-area">
           <div className="input-context">
             <span className="input-from">From: <strong>{previousWord}</strong></span>
-            <span className="chain-count">{game.chain.length} link{game.chain.length !== 1 ? 's' : ''}</span>
+            <span className="chain-count">{game.chain.length}/{MAX_CHAIN_LENGTH} links</span>
           </div>
 
           <form onSubmit={handleSubmit} className="input-form">
@@ -284,12 +299,15 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {game.gameOver && error && (
+          {game.chain.length >= MAX_CHAIN_LENGTH && (
+            <p className="chain-complete-msg">Chain complete — {MAX_CHAIN_LENGTH} links deep</p>
+          )}
+          {game.gameOver && error && game.chain.length < MAX_CHAIN_LENGTH && (
             <p className="chain-break-msg">Chain broken — {error}</p>
           )}
           <div className="final-stats">
             <div className="final-stat">
-              <span className="final-stat-value">{game.chain.length}</span>
+              <span className="final-stat-value">{game.chain.length}/{MAX_CHAIN_LENGTH}</span>
               <span className="final-stat-label">Links</span>
             </div>
             <div className="final-stat">
@@ -297,12 +315,12 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
               <span className="final-stat-label">Points</span>
             </div>
             <div className="final-stat">
-              <span className="final-stat-value">
-                {game.chain.length > 0
-                  ? (game.totalScore / game.chain.length).toFixed(1)
-                  : '0'}
-              </span>
-              <span className="final-stat-label">Avg</span>
+              <span className="final-stat-value">{getScorePercentage(game.totalScore, game.chain.length)}%</span>
+              <span className="final-stat-label">Quality</span>
+            </div>
+            <div className="final-stat">
+              <span className="final-stat-value">{getGrade(getScorePercentage(game.totalScore, game.chain.length))}</span>
+              <span className="final-stat-label">Grade</span>
             </div>
           </div>
           <button onClick={handleShare} className="share-btn">

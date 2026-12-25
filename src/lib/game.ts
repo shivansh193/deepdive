@@ -1,3 +1,20 @@
+export const MAX_CHAIN_LENGTH = 10;
+export const MAX_SCORE_PER_LINK = 15;
+
+export function getScorePercentage(totalScore: number, chainLength: number): number {
+  if (chainLength === 0) return 0;
+  return Math.round((totalScore / (chainLength * MAX_SCORE_PER_LINK)) * 100);
+}
+
+export function getGrade(percentage: number): string {
+  if (percentage >= 90) return 'S';
+  if (percentage >= 75) return 'A';
+  if (percentage >= 60) return 'B';
+  if (percentage >= 45) return 'C';
+  if (percentage >= 30) return 'D';
+  return 'F';
+}
+
 export interface ChainLink {
   word: string;
   score: number;

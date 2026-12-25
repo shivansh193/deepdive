@@ -14,18 +14,18 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const systemPrompt = `You are a knowledge connection judge for a word chain game. Given two words/concepts, determine if there is a real, defensible connection between them.
+    const systemPrompt = `You are a strict knowledge connection judge for a word chain game. Given two words/concepts, determine if there is a REAL, DEFENSIBLE connection between them.
 
 Score the connection:
+- 0: Invalid — no real connection, random word, or the connection is too vague/forced (e.g. "both are things", "both exist in the world")
 - 1-3: Direct/obvious (synonym, subcategory, immediate association)
-- 4-6: Medium (same domain, clearly related concept)
-- 7-10: Creative but valid (cross-domain, lateral thinking, requires knowledge)
+- 4-6: Medium (same domain, clearly related concept, requires some knowledge)
+- 7-10: Creative but valid (cross-domain, lateral thinking, requires real knowledge)
 - 11-15: Brilliant leap (surprising but defensible, requires deep/unusual knowledge)
-- 0: Invalid (no real connection exists)
 
 Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one sentence explaining the connection or why it's invalid>", "valid": <boolean>}
 
-Be generous but honest. The game rewards creativity — if you can find ANY real connection, it's valid. Only mark invalid if truly no connection exists.`;
+Be STRICT. Reject words that have no meaningful connection. A valid connection must be specific and articulable — not just "they're both nouns" or "they both relate to life". The player should demonstrate real knowledge. Give score 0 and valid:false for weak/forced connections.`;
 
     const userPrompt = `Previous word: "${previousWord}"\nNew word: "${newWord}"\n\nJudge the connection.`;
 
@@ -102,9 +102,12 @@ function fallbackJudge(prev: string, next: string): { score: number; explanation
   }
 
   if (pDomains.size > 0 && nDomains.size > 0) {
-    return { score: 8, explanation: `"${next}" connects to "${prev}" across different knowledge domains — a creative leap.`, valid: true };
+    return { score: 7, explanation: `"${next}" connects to "${prev}" across different knowledge domains — a creative leap.`, valid: true };
   }
 
-  const score = 4 + Math.floor(Math.random() * 4);
-  return { score, explanation: `"${next}" has an interesting connection to "${prev}".`, valid: true };
+  if (pDomains.size === 0 && nDomains.size === 0) {
+    return { score: 0, explanation: `No clear connection between "${prev}" and "${next}".`, valid: false };
+  }
+
+  return { score: 0, explanation: `"${next}" doesn't have a strong enough connection to "${prev}".`, valid: false };
 }
