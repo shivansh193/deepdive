@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+function isRealWord(word: string): boolean {
+  const w = word.toLowerCase().trim();
+  if (w.length < 2 || w.length > 50) return false;
+  if (/[^a-z\s\-']/.test(w)) return false;
+  const vowels = (w.match(/[aeiouy]/gi) || []).length;
+  const consonants = (w.match(/[bcdfghjklmnpqrstvwxz]/gi) || []).length;
+  if (vowels === 0 && w.length > 2) return false;
+  if (consonants > 0 && vowels / consonants < 0.1 && w.length > 3) return false;
+  const maxRepeat = w.match(/(.)\1{2,}/);
+  if (maxRepeat) return false;
+  return true;
+}
+
 export async function POST(req: NextRequest) {
   const { previousWord, newWord } = await req.json();
 
   if (!previousWord || !newWord) {
     return NextResponse.json({ error: 'Missing words' }, { status: 400 });
+  }
+
+  if (!isRealWord(newWord)) {
+    return NextResponse.json({ score: 0, explanation: `"${newWord}" doesn't appear to be a real word.`, valid: false });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -42,10 +59,16 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
       }
     );
 
+    if (!response.ok) {
+      console.error('Gemini API error:', response.status, response.statusText);
+      return NextResponse.json(fallbackJudge(previousWord, newWord));
+    }
+
     const data = await response.json();
     const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!content) {
+      console.error('Gemini empty response:', JSON.stringify(data).slice(0, 200));
       return NextResponse.json(fallbackJudge(previousWord, newWord));
     }
 
@@ -106,8 +129,8 @@ function fallbackJudge(prev: string, next: string): { score: number; explanation
   }
 
   if (pDomains.size === 0 && nDomains.size === 0) {
-    return { score: 4, explanation: `"${next}" may connect to "${prev}" — AI unavailable for detailed judging.`, valid: true };
+    return { score: 0, explanation: `No clear connection between "${prev}" and "${next}".`, valid: false };
   }
 
-  return { score: 3, explanation: `"${next}" has a possible connection to "${prev}" — AI unavailable for detailed judging.`, valid: true };
+  return { score: 0, explanation: `"${next}" doesn't have a strong enough connection to "${prev}".`, valid: false };
 }
