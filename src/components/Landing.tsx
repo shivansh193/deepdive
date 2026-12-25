@@ -28,7 +28,7 @@ export default function Landing() {
         }
         return prev + 1;
       });
-    }, 400);
+    }, 500);
     return () => clearInterval(timer);
   }, []);
 
@@ -36,7 +36,7 @@ export default function Landing() {
     <div className="landing">
       <header className="app-header landing-header">
         <div className="header-left">
-          <span className="logo">deepdive</span>
+          <Link href="/" className="logo" style={{ textDecoration: 'none' }}>deepdive</Link>
         </div>
         <button
           className={`hamburger ${menuOpen ? 'open' : ''}`}
@@ -49,8 +49,8 @@ export default function Landing() {
           <Link href="/play" className="nav-btn" onClick={() => setMenuOpen(false)}>
             Play
           </Link>
-          <Link href="/play" className="nav-btn" onClick={() => setMenuOpen(false)}>
-            How to Play
+          <Link href="#how-to-play" className="nav-btn" onClick={() => setMenuOpen(false)}>
+            Rules
           </Link>
         </nav>
       </header>
@@ -83,34 +83,68 @@ export default function Landing() {
           Play Today&apos;s Chain
         </Link>
         <p className="landing-meta">
-          Daily Challenge #{dayNum.toLocaleString()} · {todayWord}
+          Daily Challenge #{dayNum.toLocaleString()} · <em>{todayWord}</em>
         </p>
+      </section>
+
+      {/* How to play */}
+      <section id="how-to-play" className="landing-how-to-play landing-fade" style={{ animationDelay: '0.35s' }}>
+        <h3 className="landing-section-title">How it works</h3>
+        <div className="landing-steps">
+          <div className="landing-step">
+            <span className="landing-step-num">1</span>
+            <div>
+              <p className="landing-step-title">Start with a word</p>
+              <p className="landing-step-desc">Every day, a new seed word appears. Begin your chain from there.</p>
+            </div>
+          </div>
+          <div className="landing-step">
+            <span className="landing-step-num">2</span>
+            <div>
+              <p className="landing-step-title">Go deeper</p>
+              <p className="landing-step-desc">Type a connected word. The more creative the connection, the higher the score.</p>
+            </div>
+          </div>
+          <div className="landing-step">
+            <span className="landing-step-num">3</span>
+            <div>
+              <p className="landing-step-title">Chase brilliance</p>
+              <p className="landing-step-desc">AI judges each link. Obvious gets 1–3 pts. Brilliant gets 11–15. How deep can your chain go?</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="landing-scoring-card landing-fade" style={{ animationDelay: '0.4s' }}>
         <h3 className="landing-scoring-title">Scoring</h3>
         <div className="landing-scoring-grid">
           <div className="landing-scoring-item">
-            <span className="landing-scoring-range">1–3</span>
+            <span className="landing-scoring-range" style={{ color: '#A3A3A3' }}>1–3</span>
             <span className="landing-scoring-label">Obvious</span>
           </div>
           <div className="landing-scoring-item">
-            <span className="landing-scoring-range">4–6</span>
+            <span className="landing-scoring-range" style={{ color: '#D4A574' }}>4–6</span>
             <span className="landing-scoring-label">Related</span>
           </div>
           <div className="landing-scoring-item">
-            <span className="landing-scoring-range">7–10</span>
+            <span className="landing-scoring-range" style={{ color: '#EF4444' }}>7–10</span>
             <span className="landing-scoring-label">Creative</span>
           </div>
           <div className="landing-scoring-item">
-            <span className="landing-scoring-range">11–15</span>
+            <span className="landing-scoring-range landing-brilliant-glow" style={{ color: '#FF6B6B' }}>11–15</span>
             <span className="landing-scoring-label">Brilliant</span>
           </div>
         </div>
       </section>
 
       <footer className="landing-footer landing-fade" style={{ animationDelay: '0.5s' }}>
-        A daily knowledge game — how deep can you go?
+        <p>A daily knowledge chain game</p>
+        <p style={{ marginTop: '8px' }}>
+          <a href="https://github.com/shivansh193/deepdive" target="_blank" rel="noopener noreferrer" style={{ color: '#EF4444', opacity: 0.6, textDecoration: 'none' }}>
+            GitHub
+          </a>
+          {' · '}Built for ForgeHacks 2026
+        </p>
       </footer>
     </div>
   );
