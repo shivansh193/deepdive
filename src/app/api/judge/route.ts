@@ -47,7 +47,7 @@ Be STRICT. Reject words that have no meaningful connection. A valid connection m
     const userPrompt = `Previous word: "${previousWord}"\nNew word: "${newWord}"\n\nJudge the connection.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
