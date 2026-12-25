@@ -867,6 +867,13 @@ body {
   line-height: 1;
   letter-spacing: -0.03em;
   color: #F5F5F4;
+  overflow: hidden;
+  animation: clipReveal 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes clipReveal {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(20px); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
 }
 
 .landing-subtitle {
@@ -874,6 +881,12 @@ body {
   font-size: 1.25rem;
   color: #A8A29E;
   margin-top: 8px;
+  animation: subtitleFade 0.6s ease 0.4s both;
+}
+
+@keyframes subtitleFade {
+  from { opacity: 0; letter-spacing: 0.1em; }
+  to { opacity: 1; letter-spacing: 0; }
 }
 
 /* Landing CTA section */
@@ -901,7 +914,7 @@ body {
   font-weight: 500;
   text-decoration: none;
   letter-spacing: 0.02em;
-  transition: opacity 0.15s;
+  transition: all 0.2s ease;
   position: relative;
   overflow: hidden;
 }
@@ -915,7 +928,7 @@ body {
   animation: shimmer 3s infinite;
 }
 
-.landing-cta-button:hover { opacity: 0.85; }
+.landing-cta-button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3); }
 
 .landing-meta-label {
   color: #A8A29E;
