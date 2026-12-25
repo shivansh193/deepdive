@@ -314,7 +314,7 @@ export default function GameBoard({ mode, dateStr, freeplayWord }: Props) {
         </div>
       )}
 
-      {(game.gameOver || showShare) && game.chain.length > 0 && (
+      {(game.gameOver || showShare) && (
         <motion.div
           className="share-area"
           initial={{ opacity: 0, y: 20 }}

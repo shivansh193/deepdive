@@ -78,7 +78,7 @@ function fallbackJudge(prev: string, next: string): { score: number; explanation
 
   const domains: Record<string, string[]> = {
     tech: ['computer', 'silicon', 'code', 'software', 'hardware', 'internet', 'data', 'algorithm', 'binary', 'chip', 'processor', 'digital', 'program', 'network', 'server', 'cloud', 'ai', 'robot', 'machine', 'electric', 'circuit', 'transistor', 'byte', 'pixel'],
-    nature: ['ocean', 'forest', 'river', 'mountain', 'tree', 'flower', 'animal', 'bird', 'fish', 'sky', 'rain', 'sun', 'moon', 'star', 'earth', 'wind', 'cloud', 'sand', 'rock', 'wave', 'coral', 'glacier', 'volcano', 'cave', 'seed', 'root'],
+    nature: ['ocean', 'forest', 'river', 'mountain', 'tree', 'flower', 'animal', 'bird', 'fish', 'sky', 'rain', 'sun', 'moon', 'star', 'earth', 'wind', 'cloud', 'sand', 'rock', 'wave', 'coral', 'glacier', 'volcano', 'cave', 'seed', 'root', 'geyser', 'yellowstone', 'hot spring', 'lava', 'magma', 'tectonic', 'erosion', 'fossil', 'mineral', 'crystal', 'permafrost', 'tundra', 'savanna', 'delta', 'canyon', 'plateau', 'mushroom', 'lichen', 'pollen', 'mangrove', 'estuary'],
     science: ['gravity', 'atom', 'molecule', 'energy', 'force', 'mass', 'light', 'heat', 'sound', 'wave', 'quantum', 'physics', 'chemistry', 'biology', 'evolution', 'dna', 'cell', 'element', 'carbon', 'oxygen', 'hydrogen', 'magnetism', 'electron'],
     art: ['music', 'painting', 'sculpture', 'dance', 'theater', 'poetry', 'color', 'canvas', 'brush', 'rhythm', 'melody', 'harmony', 'composition', 'design', 'architecture', 'photography', 'film', 'ink', 'pigment', 'origami'],
     food: ['cooking', 'spice', 'recipe', 'kitchen', 'bread', 'tea', 'coffee', 'sugar', 'salt', 'fermentation', 'honey', 'grain', 'harvest', 'feast', 'flavor', 'herb'],
@@ -106,8 +106,8 @@ function fallbackJudge(prev: string, next: string): { score: number; explanation
   }
 
   if (pDomains.size === 0 && nDomains.size === 0) {
-    return { score: 0, explanation: `No clear connection between "${prev}" and "${next}".`, valid: false };
+    return { score: 4, explanation: `"${next}" may connect to "${prev}" — AI unavailable for detailed judging.`, valid: true };
   }
 
-  return { score: 0, explanation: `"${next}" doesn't have a strong enough connection to "${prev}".`, valid: false };
+  return { score: 3, explanation: `"${next}" has a possible connection to "${prev}" — AI unavailable for detailed judging.`, valid: true };
 }
